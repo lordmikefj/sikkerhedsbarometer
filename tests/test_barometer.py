@@ -1,5 +1,5 @@
 import unittest
-from barometer.index import MIN_BASE, SMOOTH, ZONES, pct, series, slug, zones
+from barometer.index import MIN_BASE, SMOOTH, ZONES, incident, pct, series, slug, zones
 from barometer.headlines import TOPIC
 
 
@@ -18,6 +18,13 @@ class T(unittest.TestCase):
         self.assertEqual(zones(ev(a1="DNK", a2="USA", geo="US", code="172")), [])
         self.assertEqual(zones(ev(a1="RUS", a2="DNK", a2t="COP", geo="DA")), [])
 
+    def test_haendelser_uden_modpart_fanges(self):
+        self.assertTrue(incident(dict(geo="LH", url="https://x.lt/drone-crash-near-border")))
+        self.assertFalse(incident(dict(geo="US", url="https://x.com/drone-crash-near-border")))
+        self.assertFalse(incident(dict(geo="DA", url="https://x.dk/dronning-margrethe")))
+        self.assertFalse(incident(dict(geo="SW", url="https://x.se/drottningen-besoker-lund")))
+        self.assertFalse(incident(dict(geo="NO", url="https://x.no/dronningen-besoker-oslo")))
+
     def test_percentil(self):
         self.assertEqual(pct(5, [5, 5, 5]), 50)
         self.assertEqual(pct(9, [1, 2, 3]), 100)
@@ -32,7 +39,7 @@ class T(unittest.TestCase):
     def test_stigning_giver_hoej_score_og_kun_bagudrettet(self):
         n = SMOOTH + MIN_BASE + 20
         day = lambda i, c: dict(day=str(i), complete=True, total=1000, dk=dict(all=10, sec=1),
-                                zones={z: dict(conf=c, all=100) for z in ZONES})
+                                zones={z: dict(conf=c, all=100, inc=c) for z in ZONES})
         flat = [day(i, 10 + i % 3) for i in range(n)]
         spike = flat[:-3] + [day(i, 80) for i in range(n - 3, n)]
         a, b = series(flat), series(spike)

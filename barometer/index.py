@@ -13,7 +13,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from .fetch import DAILY, EVENTS
 
-VERSION = 4           # hæves når zoner/filter ændres, så cachen genberegnes
+VERSION = 5           # hæves når zoner/filter ændres, så cachen genberegnes
 SMOOTH, BASE, MIN_BASE = 7, 180, 45
 
 ZONES = {
@@ -73,6 +73,17 @@ def zones(r):
     return out
 
 
+# Fysiske hændelser i artiklens adresse, på områdets sprog. Fanger nedstyrtede droner o.l., som GDELT
+# ofte koder som udtalelser uden modpart og derfor ikke som konflikt.
+INCIDENT = re.compile(r"dron(?!t|ning)|droon|lennok|\buav\b|bezpilot|bezza|missil|raket|rakiet|rakett|pocisk|ohju|"
+                      r"luftrum|luftrom|airspace|ilmatil|ohuruum|oro-erdv|gaisa-telp|przestrzen-powietrz|przestrzeni-powietrz|"
+                      r"sabota|undersea|subsea|merikaapel|sokabel|sjokabel|shadow-fleet|skuggflott|skyggefla|varjolaiva")
+
+
+def incident(r):
+    return r["geo"] in NORD_GEO and bool(INCIDENT.search(r["url"].split("//", 1)[-1].lower()))
+
+
 def slug(url):
     """Samme artikel hos flere sider i en aviskæde har ofte samme sidste led i adressen."""
     parts = [p for p in re.split(r"[/?#]", url.split("//", 1)[-1])[1:] if p]
@@ -89,10 +100,13 @@ def reduce_day(path):
             return old
     allz = {z: set() for z in ZONES}
     conf = {z: defaultdict(list) for z in ZONES}
+    inc = set()
     dk_all, dk_sec, dk_out = set(), set(), defaultdict(set)
     with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             zs, conflict, s = zones(r), r["quad"] in ("3", "4"), slug(r["url"])
+            if incident(r):
+                inc.add(s)
             if r["domain"].endswith(".dk"):
                 dk_all.add(s); dk_out[r["domain"]].add(s)
                 if zs and conflict:
@@ -113,6 +127,7 @@ def reduce_day(path):
                             doms=len(doms), mentions=sum(e[2] for e in ev), gold=min(e[3] for e in ev)))
         top.sort(key=lambda t: (not known(t["domain"]), -t["doms"], -t["n"], -t["mentions"]))
         res["zones"][z] = dict(all=len(allz[z]), conf=len(conf[z]), top=top[:40])
+    res["zones"]["nord"]["inc"] = len(inc)
     DAILY.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False))
     return res
@@ -154,6 +169,8 @@ def series(days):
         for z in ZONES:
             c, a = sum(d["zones"][z]["conf"] for d in w), sum(d["zones"][z]["all"] for d in w)
             row["z"][z] = dict(vol=1e4 * c / tot, share=100 * c / a if a else 0, n=c)
+        i_n = sum(d["zones"]["nord"]["inc"] for d in w)
+        row["z"]["nord"].update(inc=i_n, ivol=1e4 * i_n / tot)
         s, a = sum(d["dk"]["sec"] for d in w), sum(d["dk"]["all"] for d in w)
         row["media"] = dict(share=100 * s / a if a else 0, n=s, all=a)
         rows.append(row)
@@ -167,6 +184,9 @@ def series(days):
             v["pv"] = pct(v["vol"], [h["z"][z]["vol"] for h in hist])
             v["ps"] = pct(v["share"], [h["z"][z]["share"] for h in hist])
             v["score"] = (v["pv"] + v["ps"]) / 2
+            if z == "nord":     # hændelser erstatter konfliktandelen, som er ustabil i en zone med få artikler
+                v["pi"] = pct(v["ivol"], [h["z"][z]["ivol"] for h in hist])
+                v["score"] = (v["pv"] + v["pi"]) / 2
         row["media"]["score"] = pct(row["media"]["share"], [h["media"]["share"] for h in hist])
         row["score"] = sum(WEIGHTS[z] * row["z"][z]["score"] for z in ZONES) / sum(WEIGHTS.values())
     return rows

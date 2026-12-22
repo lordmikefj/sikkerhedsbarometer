@@ -15,13 +15,14 @@ Kræver Python 3.10+ og adgang til storage.googleapis.com og www.nato.int.
 - Kilde: GDELT 2.0-hændelser, engelsk og oversat feed, hvert 15. minut.
 - Filtre og zoner ligger i `barometer/index.py`. Hæv `VERSION`, når de ændres.
 - Score pr. zone: gennemsnittet af to percentiler (omfang og konfliktandel), 7 døgn mod de foregående 180.
+- Østersøzonen bruger hændelsesartikler (droner, missiler, luftrum, kabler, sabotage) i stedet for konfliktandel.
 - Vægte: 35/30/20/15. Et skøn, som kan justeres på siden.
 - Anbefalinger: regler i `barometer/nato.py`. En regel forsvinder, når tallene ikke længere opfylder dens betingelse.
 
 ## Kendte begrænsninger
 - Måler dækning, ikke fare. Må ikke bruges som varsling.
 - TV 2 Nyheder, Berlingske, Altinget, OLFI og Weekendavisen findes ikke i kilden.
-- Østersøzonen overså droneserien i marts 2026 og har en høj grundrate for udslag.
+- Østersøzonen fangede 2 af 6 kendte hændelser over tærsklen. Mindre hændelser med lidt dækning ses dårligt.
 - NATO-filens adresse indeholder årstallet og skal opdateres, når 2027-tabellen udkommer.
 
 ## Webapp

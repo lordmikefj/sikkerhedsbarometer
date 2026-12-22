@@ -1,4 +1,7 @@
-"""Efterprøver indekset mod kendte hændelser, valgt FØR scorerne blev set.
+"""Efterprøver indekset mod kendte hændelser.
+
+De tre første blev valgt før den oprindelige metode blev testet. De fire sidste blev låst, før
+Østersøzonens hændelsesmål blev beregnet, og er ikke brugt til at tilpasse det.
 
 For hver hændelse: den højeste zonescore fra startdagen til 7 dage efter slutdagen.
 Grundraten viser, hvor ofte et tilfældigt vindue af samme længde også når tærsklen.
@@ -11,6 +14,10 @@ CASES = [
     ("dk", "2026-01-06", "2026-01-21", "Grønlandskrisen: USA truer med magtanvendelse og told"),
     ("nord", "2026-03-23", "2026-03-29", "Droner over Litauen, Estland, Letland og Finland"),
     ("nord", "2026-11-20", "2026-11-23", "Nedstyrtede missiler/drone i Polen, NATO-møde"),
+    ("nord", "2026-02-25", "2026-02-25", "Formodet russisk drone jammet over Øresund"),
+    ("nord", "2026-05-03", "2026-05-07", "Droner over Finland og Letland"),
+    ("nord", "2026-07-30", "2026-07-30", "Russisk Kh-101-missil styrter ned i Polen"),
+    ("nord", "2026-11-11", "2026-11-11", "Luftalarm i Baltikum under angreb på Ust-Luga"),
 ]
 
 

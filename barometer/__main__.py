@@ -30,6 +30,7 @@ def build(web=False):
         score={z: [round(r["z"][z]["score"], 1) for r in ok] for z in index.ZONES},
         n={z: [r["z"][z]["n"] for r in ok] for z in index.ZONES},
         share={z: [round(r["z"][z]["share"], 1) for r in ok] for z in index.ZONES},
+        inc=ok[-1]["z"]["nord"]["inc"],
         media=dict(score=round(ok[-1]["media"]["score"]), n=ok[-1]["media"]["n"], all=ok[-1]["media"]["all"]),
         stories=headlines.stories(days), backtest=backtest.run(rows),
         outlets=[[NAMES[k], out.get(k, 0)] for k in sorted(NAMES, key=lambda k: -out.get(k, 0))], missing=MISSING,
