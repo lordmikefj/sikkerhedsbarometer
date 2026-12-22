@@ -16,7 +16,9 @@ Kræver Python 3.10+ og adgang til storage.googleapis.com og www.nato.int.
 - Filtre og zoner ligger i `barometer/index.py`. Hæv `VERSION`, når de ændres.
 - Score pr. zone: gennemsnittet af to percentiler (omfang og konfliktandel), 7 døgn mod de foregående 180.
 - Østersøzonen bruger hændelsesartikler (droner, missiler, luftrum, kabler, sabotage) i stedet for konfliktandel.
-- Vægte: 35/30/20/15. Et skøn, som kan justeres på siden.
+- Vægte: 35/30/20 for Danmark, Østersøen og Rusland-NATO. Et skøn, som kan justeres på siden. Ukraine tæller ikke med.
+- Forskydning: andelen af omtalt russisk aggression, der er rettet mod andre end Ukraine (`target` i `index.py`).
+  "Tegn på forskydning" kræver mindst 20 % over normalen uden for Ukraine og mindst 10 % under i Ukraine. Grænserne er et skøn.
 - Anbefalinger: regler i `barometer/nato.py`. En regel forsvinder, når tallene ikke længere opfylder dens betingelse.
 
 ## Kendte begrænsninger

@@ -1,5 +1,5 @@
 import unittest
-from barometer.index import MIN_BASE, SMOOTH, ZONES, incident, pct, series, slug, zones
+from barometer.index import MIN_BASE, SMOOTH, WEIGHTS, ZONES, incident, pct, target, series, slug, zones
 from barometer.headlines import TOPIC
 
 
@@ -25,6 +25,18 @@ class T(unittest.TestCase):
         self.assertFalse(incident(dict(geo="SW", url="https://x.se/drottningen-besoker-lund")))
         self.assertFalse(incident(dict(geo="NO", url="https://x.no/dronningen-besoker-oslo")))
 
+    def test_aggression_fordeles_paa_maal(self):
+        self.assertEqual(target(ev(a1="RUS", a2="UKR", code="190")), "ukr")
+        self.assertEqual(target(ev(a1="RUS", a2="POL", geo="UP", code="190")), "ukr")
+        self.assertEqual(target(ev(a1="RUS", a2="EST", code="130")), "nord")
+        self.assertEqual(target(ev(a1="RUS", a2="ARM", code="130")), "kauk")
+        self.assertIsNone(target(ev(a1="RUS", a2="IRN", code="190")))   # partner, ikke mål
+        self.assertIsNone(target(ev(a1="EST", a2="RUS", code="130")))   # Rusland er ikke afsender
+        self.assertIsNone(target(ev(a1="RUS", a2="EST", code="112")))   # kritik er ikke aggression
+
+    def test_ukraine_taeller_ikke_i_temperaturen(self):
+        self.assertEqual(WEIGHTS["ukr"], 0)
+
     def test_percentil(self):
         self.assertEqual(pct(5, [5, 5, 5]), 50)
         self.assertEqual(pct(9, [1, 2, 3]), 100)
@@ -39,7 +51,8 @@ class T(unittest.TestCase):
     def test_stigning_giver_hoej_score_og_kun_bagudrettet(self):
         n = SMOOTH + MIN_BASE + 20
         day = lambda i, c: dict(day=str(i), complete=True, total=1000, dk=dict(all=10, sec=1),
-                                zones={z: dict(conf=c, all=100, inc=c) for z in ZONES})
+                                zones={z: dict(conf=c, all=100, inc=c) for z in ZONES},
+                                aggr=dict(ukr=50, ude=c, maal=dict(nord=c, eur=0, kauk=0, verden=0)))
         flat = [day(i, 10 + i % 3) for i in range(n)]
         spike = flat[:-3] + [day(i, 80) for i in range(n - 3, n)]
         a, b = series(flat), series(spike)
