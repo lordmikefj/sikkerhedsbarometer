@@ -1,0 +1,4 @@
+data/events/
+site/
+__pycache__/
+*.zip
