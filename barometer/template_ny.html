@@ -3,7 +3,7 @@
 <title>Sikkerhedsbarometer</title>
 <meta name="claude:search" content="Dansk dashboard, der viser den sikkerhedspolitiske temperatur i mediedækningen på et kort over Norden, Østersøen, Ukraine og Grønland. Mørk app med fire faner: status nu, udvikling over et år, NATO-sammenligning med anbefalinger, og metode. Man trykker på et område for at se kurve og historier.">
 <!--PWA--><style>
-:root{color-scheme:dark;--bg:#111416;--card:#1b2023;--ink:#f1f3f2;--mut:#a9b2b4;--line:#333b3f;--land:#23292c;--mid:#5b6366;--cold:#338ced;--hot:#eb6263;--dk:#338ced;--cmp:#e76624;--rest:#59646a;--tab:62px}
+:root{color-scheme:dark;--bg:#111416;--card:#1b2023;--ink:#f1f3f2;--mut:#a9b2b4;--line:#333b3f;--land:#23292c;--mid:#5b6366;--cold:#338ced;--hot:#eb6263;--dk:#338ced;--krig:#f2b91d;--cmp:#e76624;--rest:#59646a;--tab:62px}
 *{box-sizing:border-box;min-width:0}html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) 0 calc(var(--tab) + 24px + env(safe-area-inset-bottom,0px))}
 main{max-width:1120px;margin:auto;padding:16px max(16px,env(safe-area-inset-left,0px))}
@@ -20,7 +20,7 @@ nav a[aria-current]{color:var(--ink);font-weight:600}nav a[aria-current] svg{str
 .nu{display:grid;gap:14px}@media(min-width:820px){.nu{grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:36px;align-items:start}.map>svg{max-height:max(380px,calc(100vh - 290px))}}
 .map{position:relative}.map>svg{display:block;width:100%;height:auto;border-radius:14px;background:#0b0e10;}
 .map .z{cursor:pointer}.map .z:hover path,.map .z:focus-visible path{filter:brightness(1.2)}.map .z:focus-visible{outline:none}.map .z:focus-visible path{stroke:#fff}
-.map text{font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:#0b0e10;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}.map text.n{font-size:21px;font-weight:680}.map text.q{fill:var(--mut);font-size:11.5px}
+.map text{font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:#0b0e10;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}.map text.n{font-size:21px;font-weight:680}.map text.k{fill:#15130a;stroke:none;font-weight:600}.map text.n.k{font-weight:700}.krig{display:flex;align-items:center;gap:7px}.krig i{width:14px;height:14px;border-radius:4px;background:var(--krig)}.map text.q{fill:var(--mut);font-size:11.5px}
 .cap{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}.cap b{color:var(--ink)}.key{display:flex;align-items:center;gap:7px}.key i{width:84px;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--mid),var(--hot))}
 .zl{display:grid;gap:8px}.zl a{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:12px;align-items:center;text-decoration:none;background:var(--card);border-radius:12px;padding:11px 14px;min-height:58px}.zl a:hover{background:#242b2f}
 .zl i{width:12px;height:36px;border-radius:6px}.zl small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.zl b{font-size:25px;font-weight:680;line-height:1}.zl svg{width:9px;height:16px;fill:none;stroke:var(--mut);stroke-width:2}
@@ -46,14 +46,14 @@ details{background:var(--card);border-radius:12px;margin:8px 0}summary{list-styl
  <div class="hd"><div><span class="mut sm">Sikkerhedspolitisk temperatur</span><h1 id="lv"></h1></div><div class="big" id="now"></div></div>
  <p class="chg" id="chg"></p>
  <div class="nu"><div><div class="map" id="map"></div>
-  <div class="cap"><b>Viser mediedækning, ikke fare</b><span class="key">Køligere<i></i>Varmere end normalt</span></div></div>
+  <div class="cap"><b>Viser mediedækning, ikke fare</b><span class="krig"><i></i>Aktiv krig</span><span class="key">Køligere<i></i>Varmere end normalt</span></div></div>
  <div><div class="zl" id="zl"></div><p class="sm mut" style="margin-top:12px" id="upd"></p></div></div>
 </section>
 <section id="s-zone" hidden><a class="back" href="#nu">Tilbage til kortet</a>
  <div class="hd"><div><span class="mut sm" id="zl2"></span><h1 id="zt"></h1></div><div class="big" id="zn"></div></div><p class="chg mut" id="zs"></p>
  <div class="two"><div><div class="btns rng"></div><svg class="ch" id="zc" height="250" role="img" tabindex="0"></svg></div><div><h2>Historier bag tallet</h2><p class="sm mut">Seneste 7 døgn</p><ul class="st" id="st"></ul></div></div>
 </section>
-<section id="s-udvikling" hidden><h1>Et år i farver</h1><p class="mut" style="margin-top:8px">Hver stribe er en dag. Rød er varmere end normalt, blå er køligere. Tryk på et område for detaljer.</p>
+<section id="s-udvikling" hidden><h1>Et år i farver</h1><p class="mut" style="margin-top:8px">Hver stribe er en dag. Rød er varmere end normalt, blå er køligere. Ukraine har sin egen skala: jo mere gul, jo mere dækning. Tryk på et område for detaljer.</p>
  <div id="rows"></div><div class="axis"><span id="d0"></span><span id="d1"></span></div>
  <h2>Samlet temperatur</h2><div class="btns rng"></div><svg class="ch" id="ac" height="260" role="img" tabindex="0"></svg>
  <details style="margin-top:20px"><summary><h3>Gennemsnit pr. måned</h3></summary><div class="scroll"><table id="mt"></table></div></details>
@@ -83,27 +83,29 @@ const SH={dk:'Danmark og Grønland',nord:'Østersøen og Norden',nato:'Rusland o
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=(x,n=0)=>x==null?'–':x.toLocaleString('da-DK',{minimumFractionDigits:n,maximumFractionDigits:n});
 const pd=s=>new Date(s+'T12:00'),fd=(s,y)=>pd(s).toLocaleDateString('da-DK',{day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
 const C=[[51,140,237],[91,99,102],[235,98,99]],col=v=>{const t=(v-50)/50,k=Math.min(1,Math.abs(t)),e=t<0?C[0]:C[2];return `rgb(${C[1].map((m,j)=>Math.round(m+(e[j]-m)*k))})`};
+const kcol=v=>`rgb(${[[62,54,30],[242,185,29]].reduce((a,b)=>a.map((m,j)=>Math.round(m+(b[j]-m)*v/100)))})`,zc=(z,v)=>z==='ukr'?kcol(v):col(v);
 const load=()=>{try{return JSON.parse(localStorage.getItem('sb-w'))}catch{return null}};
 let W={...D.weights,...(load()||{})},zone='dk',range=90,met='persidx',cmp='Sverige',view='nu';
 const tot=()=>Z.reduce((a,z)=>a+W[z],0),all=()=>D.days.map((_,i)=>Z.reduce((a,z)=>a+W[z]*D.score[z][i],0)/tot());
 const level=x=>x>=90?'høj':x>=75?'forhøjet':x>=60?'let forhøjet':x>=25?'normal':'lav',Cap=s=>s[0].toUpperCase()+s.slice(1);
+const st=(z,v)=>z==='ukr'?`Aktiv krig, ${level(v)==='normal'?'normal':level(v)} mediedækning`:Cap(level(v));
 const R=v=>Math.round(v),dl=(s,k)=>R(s[N-1])-R(s[N-1-k]),dt=d=>d>0?`op ${d}`:d<0?`ned ${-d}`:'uændret';
 const tip=$('tip'),show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY-r.height-14)+'px'},hide=()=>tip.style.display='none';
 const I={nu:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>',udvikling:'<path d="M3 17l5-6 4 3 8-9M3 21h18"/>',nato:'<path d="M5 21V11M12 21V4M19 21v-7M3 21h18"/>',om:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/>'};
 $('nav').innerHTML=[['nu','Nu'],['udvikling','Udvikling'],['nato','NATO'],['om','Om']].map(([k,t])=>`<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>${t}</a>`).join('');
 function nu(){const A=all(),v=R(A[N-1]),m=[...Z].sort((a,b)=>Math.abs(dl(D.score[b],7))-Math.abs(dl(D.score[a],7)))[0],k=dl(D.score[m],7),d=dl(A,30);
  $('lv').textContent=Cap(level(v));$('now').textContent=v;
- $('chg').innerHTML=`<b>Største ændring på en uge:</b> ${SH[m]} er ${k===0?'uændret':`${k>0?'steget':'faldet'} ${Math.abs(k)} til ${R(D.score[m][N-1])}`}. <span class="mut">Samlet er temperaturen ${d===0?'uændret':`${d>0?'steget':'faldet'} ${Math.abs(d)}`} på 30 dage.</span>`;
- const s=z=>D.score[z][N-1],c=z=>col(s(z)),P=G.pt,b=G.inset,by=G.h-b.h-8,za=(z,h)=>`<g class="z" data-z="${z}" role="link" tabindex="0" aria-label="${D.zones[z]}: ${R(s(z))}, ${level(s(z))}">${h}</g>`,n=(z,p,l,dy=0,a='middle')=>`<text class="n" x="${p[0]}" y="${p[1]+dy}" text-anchor="${a}">${R(s(z))}</text><text x="${p[0]}" y="${p[1]+dy+14}" text-anchor="${a}">${l}</text>`;
+ $('chg').innerHTML=`<b>Største ændring på en uge:</b> ${m==='ukr'?'Mediedækningen af Ukraine':SH[m]} er ${k===0?'uændret':`${k>0?'steget':'faldet'} ${Math.abs(k)} til ${R(D.score[m][N-1])}`}. <span class="mut">Samlet er temperaturen ${d===0?'uændret':`${d>0?'steget':'faldet'} ${Math.abs(d)}`} på 30 dage.</span>`;
+ const s=z=>D.score[z][N-1],c=z=>z==='ukr'?'var(--krig)':col(s(z)),P=G.pt,b=G.inset,by=G.h-b.h-8,za=(z,h)=>`<g class="z" data-z="${z}" role="link" tabindex="0" aria-label="${D.zones[z]}: ${R(s(z))}, ${st(z,s(z))}">${h}</g>`,n=(z,p,l,dy=0,a='middle')=>`<text class="n" x="${p[0]}" y="${p[1]+dy}" text-anchor="${a}">${R(s(z))}</text><text x="${p[0]}" y="${p[1]+dy+14}" text-anchor="${a}">${l}</text>`;
  $('map').innerHTML=`<svg viewBox="0 0 ${G.w} ${G.h}"><path d="${G.land}" fill="var(--land)"/><path d="${G.grs}" fill="none" stroke="#0b0e10" stroke-width=".7"/>`
  +za('nord',`<path d="${G.nord}" fill="${c('nord')}" stroke="#0b0e10" stroke-width=".7"/>`)+`<path d="${G.nordgr}" fill="none" stroke="#0b0e10" stroke-width=".8" pointer-events="none"/>`
  +za('ukr',`<path d="${G.ukr}" fill="${c('ukr')}" stroke="#0b0e10" stroke-width=".7"/>`)
  +za('dk',`<path d="${G.dk}" fill="${c('dk')}" stroke="${c('dk')}" stroke-width="1.5"/><circle cx="${P.dk[0]+4}" cy="${P.dk[1]}" r="24" fill="transparent"/><circle cx="${P.faero[0]}" cy="${P.faero[1]}" r="3" fill="${c('dk')}"/>`)
  +za('nato',`<path d="${G.nato}" fill="none" stroke="transparent" stroke-width="26"/><path d="${G.nato}" fill="none" stroke="#0b0e10" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${G.nato}" fill="none" stroke="${c('nato')}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`)
- +n('nord',P.nord,'Norden og Østersøen')+n('ukr',P.ukr,'Ukraine',2)+n('dk',[P.dk[0]-14,P.dk[1]],'Danmark',-4,'end')+n('nato',[P.nato[0]+18,P.nato[1]],'Rusland–NATO',-10,'start')
+ +n('nord',P.nord,'Norden og Østersøen')+`<text class="k" x="${P.ukr[0]}" y="${P.ukr[1]-9}" text-anchor="middle" style="font-size:15px">Ukraine</text><text class="k" x="${P.ukr[0]}" y="${P.ukr[1]+6}" text-anchor="middle">Aktiv krig</text>`+n('dk',[P.dk[0]-14,P.dk[1]],'Danmark',-4,'end')+n('nato',[P.nato[0]+18,P.nato[1]],'Rusland–NATO',-10,'start')
  +`<g transform="translate(8 ${by})"><rect width="${b.w}" height="${b.h}" rx="9" fill="#0b0e10" stroke="var(--line)"/>`+za('dk',`<path d="${b.dk}" fill="${c('dk')}"/>`)+za('nord',`<path d="${b.nord}" fill="${c('nord')}"/>`)+`<text class="n" x="46" y="60" text-anchor="middle">${R(s('dk'))}</text><text x="46" y="74" text-anchor="middle">Grønland</text><text class="q" x="8" y="${b.h-7}">Andet målforhold</text></g></svg>`;
  $('map').querySelectorAll('.z').forEach(g=>{const go=()=>location.hash='zone-'+g.dataset.z;g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter')go()}});
- $('zl').innerHTML=[...Z].sort((a,b)=>s(b)-s(a)).map(z=>`<a href="#zone-${z}"><i style="background:${c(z)}"></i><span>${SH[z]}<small>${Cap(level(s(z)))}, ${dt(dl(D.score[z],7))} på en uge</small></span><b>${R(s(z))}</b><svg viewBox="0 0 9 16" aria-hidden="true"><path d="M1 1l7 7-7 7"/></svg></a>`).join('');
+ $('zl').innerHTML=[...Z].sort((a,b)=>(a==='ukr')-(b==='ukr')||s(b)-s(a)).map(z=>`<a href="#zone-${z}"><i style="background:${c(z)}"></i><span>${SH[z]}<small>${st(z,s(z))}, ${dt(dl(D.score[z],7))} på en uge</small></span><b>${R(s(z))}</b><svg viewBox="0 0 9 16" aria-hidden="true"><path d="M1 1l7 7-7 7"/></svg></a>`).join('');
  $('upd').textContent=`50 er normalt niveau for det seneste halve år. Data til og med ${fd(D.days[N-1],1)}.`}
 function chart(svg,X,series,o){const w=svg.clientWidth,h=+svg.getAttribute('height'),L=34,Q=o.right,T=14,B=26,n=X.length;if(!w)return;
  const x=i=>L+i*(w-L-Q)/(n-1),y=v=>T+(o.max-v)*(h-T-B)/o.max;
@@ -119,16 +121,16 @@ function chart(svg,X,series,o){const w=svg.clientWidth,h=+svg.getAttribute('heig
  svg.onpointerleave=svg.onblur=()=>{hide();$(svg.id+'h').setAttribute('visibility','hidden')};
  svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();cur=Math.max(0,Math.min(n-1,cur+d));const r=svg.getBoundingClientRect();at(cur,{clientX:r.left+x(cur),clientY:r.top+60})}}
 document.querySelectorAll('.rng').forEach(g=>{g.innerHTML=[[30,'30 dage'],[90,'90 dage'],[N,'Hele perioden']].map(([k,t])=>`<button data-r="${k}">${t}</button>`).join('');g.onclick=e=>{const b=e.target.closest('button');if(b){range=+b.dataset.r;draw()}}});
-const line=(id,v,name,extra)=>{const o=N-range,X=D.days.slice(o);$(id).setAttribute('aria-label',`${name}, ${range} dage. Seneste værdi ${R(v[N-1])}.`);chart($(id),X,[{v:v.slice(o),c:'var(--dk)',label:nf(R(v[N-1]))}],{max:100,ticks:[0,25,75,100],ref:50,right:36,xl:s=>fd(s),tip:i=>`<b>${nf(R(v[o+i]))}</b> ${level(v[o+i])}<br>${fd(X[i],1)}${extra?'<br>'+extra(o+i):''}`})};
-function zoneView(){const v=D.score[zone];$('zl2').textContent=D.zones[zone];$('zt').textContent=Cap(level(v[N-1]));$('zn').textContent=R(v[N-1]);
- $('zs').textContent=`${Cap(dt(dl(v,7)))} på en uge. ${nf(D.n[zone][N-1])} konfliktartikler på 7 døgn`+(zone==='nord'?` og ${nf(D.inc)} artikler om droner, missiler, luftrum, kabler og sabotage.`:'.')+(zone==='ukr'?' Et lavt tal betyder mindre dækning end normalt, ikke mindre krig.':'');
- line('zc',v,D.zones[zone],i=>`${nf(D.n[zone][i])} konfliktartikler på 7 døgn`);
+const line=(id,v,name,extra,c)=>{const o=N-range,X=D.days.slice(o);$(id).setAttribute('aria-label',`${name}, ${range} dage. Seneste værdi ${R(v[N-1])}.`);chart($(id),X,[{v:v.slice(o),c:c||'var(--dk)',label:nf(R(v[N-1]))}],{max:100,ticks:[0,25,75,100],ref:50,right:36,xl:s=>fd(s),tip:i=>`<b>${nf(R(v[o+i]))}</b> ${level(v[o+i])}<br>${fd(X[i],1)}${extra?'<br>'+extra(o+i):''}`})};
+function zoneView(){const v=D.score[zone];$('zl2').textContent=D.zones[zone];$('zt').textContent=zone==='ukr'?'Aktiv krig':Cap(level(v[N-1]));$('zn').textContent=R(v[N-1]);
+ $('zs').textContent=`${Cap(dt(dl(v,7)))} på en uge. ${nf(D.n[zone][N-1])} konfliktartikler på 7 døgn`+(zone==='nord'?` og ${nf(D.inc)} artikler om droner, missiler, luftrum, kabler og sabotage.`:'.')+(zone==='ukr'?' Tallet viser kun, hvor meget medierne dækker krigen i forhold til normalt. Det siger intet om, hvor hård krigen er.':'');
+ line('zc',v,D.zones[zone],i=>`${nf(D.n[zone][i])} konfliktartikler på 7 døgn`,zone==='ukr'?'var(--krig)':0);
  $('st').innerHTML=D.stories[zone].filter(t=>/^https?:/.test(t.url)).map(t=>`<li><a href="${esc(t.url)}" rel="noopener noreferrer" target="_blank">${esc(t.title)}</a><small>${esc(t.domain)}, ${fd(t.day)}</small></li>`).join('')||'<li>Ingen egnede historier på dansk, nordisk eller engelsk.</li>'}
-$('rows').innerHTML=`<div class="row"><span><b>Samlet</b><b id="v-all"></b></span><canvas id="c-all" role="img" aria-label="Samlet temperatur dag for dag"></canvas></div>`+Z.map(z=>`<a class="row" href="#zone-${z}"><span>${SH[z]}<b id="v-${z}"></b></span><canvas id="c-${z}"></canvas></a>`).join('');
+$('rows').innerHTML=`<div class="row"><span><b>Samlet</b><b id="v-all"></b></span><canvas id="c-all" role="img" aria-label="Samlet temperatur dag for dag"></canvas></div>`+Z.map(z=>`<a class="row" href="#zone-${z}"><span>${z==='ukr'?'Ukraine, kun mediedækning':SH[z]}<b id="v-${z}"></b></span><canvas id="c-${z}"></canvas></a>`).join('');
 $('d0').textContent=fd(D.days[0],1);$('d1').textContent=fd(D.days[N-1],1);
 const ser=k=>k==='all'?all():D.score[k];
 document.querySelectorAll('canvas').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))),s=ser(c.id.slice(2));show(e,`<b>${R(s[i])}</b> ${level(s[i])}<br>${fd(D.days[i],1)}`)};c.onpointerleave=hide});
-function udv(){for(const k of ['all',...Z]){const c=$('c-'+k),s=ser(k),w=c.clientWidth*devicePixelRatio,h=c.clientHeight*devicePixelRatio;c.width=w;c.height=h;const g=c.getContext('2d');s.forEach((v,i)=>{g.fillStyle=col(v);const x=Math.floor(i*w/N);g.fillRect(x,0,Math.ceil((i+1)*w/N)-x,h)});$('v-'+k).textContent=R(s[N-1])}
+function udv(){for(const k of ['all',...Z]){const c=$('c-'+k),s=ser(k),w=c.clientWidth*devicePixelRatio,h=c.clientHeight*devicePixelRatio;c.width=w;c.height=h;const g=c.getContext('2d');s.forEach((v,i)=>{g.fillStyle=zc(k,v);const x=Math.floor(i*w/N);g.fillRect(x,0,Math.ceil((i+1)*w/N)-x,h)});$('v-'+k).textContent=R(s[N-1])}
  line('ac',all(),'Samlet temperatur');const M={};D.days.forEach((d,i)=>(M[d.slice(0,7)]??=[]).push(i));const av=(s,a)=>R(a.reduce((x,i)=>x+s[i],0)/a.length),A=all();
  $('mt').innerHTML='<thead><tr><th>Måned</th><th>Samlet</th><th>Danmark</th><th>Norden</th><th>NATO</th><th>Ukraine</th></tr></thead><tbody>'+Object.entries(M).reverse().map(([m,a])=>`<tr><td>${pd(m+'-15').toLocaleDateString('da-DK',{month:'short',year:'numeric'})}</td><td>${av(A,a)}</td>${Z.map(z=>`<td>${av(D.score[z],a)}</td>`).join('')}</tr>`).join('')+'</tbody>'}
 const M=D.nato.m,K=D.nato.land,Y=D.nato.years,MET={persidx:['Vækst i personel siden 2014','Indeks, 2014 = 100. Viser vækst, ikke størrelse.',0,v=>nf(v-100)+'\u00a0%'],pr1000:['Soldater pr. 1.000 indbyggere','Aktivt personel. Reserver er ikke med.',1,v=>nf(v,1)],bnp:['Forsvarsudgifter i % af BNP','NATO\'s kernemål er 3,5 % senest i 2035.',2,v=>nf(v,2)+'\u00a0%'],prsoldat:['Udgift pr. aktiv soldat','Tusinde dollar i 2021-priser. Lande med store reserver ser kunstigt billige ud.',0,v=>nf(v)+'.000\u00a0$'],materiel:['Materiel i % af budgettet','Større materiel og tilhørende forskning og udvikling.',1,v=>nf(v,1)+'\u00a0%'],loen:['Personel i % af budgettet','Løn og pension til militært og civilt personel. Nederlandene mangler for 2026.',1,v=>nf(v,1)+'\u00a0%']};
