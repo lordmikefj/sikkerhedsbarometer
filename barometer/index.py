@@ -13,7 +13,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from .fetch import DAILY, EVENTS
 
-VERSION = 5           # hæves når zoner/filter ændres, så cachen genberegnes
+VERSION = 6           # hæves når zoner/filter ændres, så cachen genberegnes
 SMOOTH, BASE, MIN_BASE = 7, 180, 45
 
 ZONES = {
@@ -22,7 +22,8 @@ ZONES = {
     "nato": "Rusland og NATO-landene",
     "ukr": "Krigen i Ukraine",
 }
-WEIGHTS = {"dk": 35, "nord": 30, "nato": 20, "ukr": 15}   # skøn, kan justeres i brugerfladen
+# Ukraine tæller ikke med: temperaturen skal vise spændingen uden for krigen. Resten er et skøn.
+WEIGHTS = {"dk": 35, "nord": 30, "nato": 20, "ukr": 0}
 
 RIGET, RIGET_GEO = {"DNK", "GRL", "FRO"}, {"DA", "GL", "FO"}
 NORD = {"NOR", "SWE", "FIN", "EST", "LVA", "LTU", "POL", "ISL"}
@@ -84,6 +85,29 @@ def incident(r):
     return r["geo"] in NORD_GEO and bool(INCIDENT.search(r["url"].split("//", 1)[-1].lower()))
 
 
+# Ruslands (og Belarus') aggression fordelt på mål: trusler, magtdemonstration, tvang, angreb og kamp
+AGGR_CODES = {"13", "15", "17", "18", "19", "20"}
+PARTNERS = OST | {"IRN", "CHN", "PRK", "CUB", "VEN", "SYR", "AFG", "NIC"}   # nævnes sammen med Rusland, ikke som mål
+KAUKASUS = {"ARM", "GEO", "AZE", "KAZ", "UZB", "KGZ", "TJK", "TKM"}
+TARGETS = {"nord": "Norden, Baltikum og Polen", "eur": "Øvrige Europa og NATO", "kauk": "Kaukasus og Centralasien",
+           "verden": "Resten af verden"}
+EUROPA = VEST | {"MDA", "HUN", "BGR", "SVK", "SRB", "GRC", "AUT", "CHE", "PRT", "IRL", "HRV", "SVN", "ALB", "MKD", "MNE",
+                 "BIH", "LUX", "CYP", "MLT", "NMR", "WSB"}
+
+
+def target(r):
+    """Målet for en russisk aggression: 'ukr', en gruppe i TARGETS eller None."""
+    if r["a1"] not in OST or r["code"][:2] not in AGGR_CODES or r["code"].startswith(CIVIL_CODES) \
+            or {r["a1t"], r["a2t"]} & CIVIL_TYPES:
+        return None
+    if r["a2"] == "UKR" or r["geo"] == "UP":
+        return "ukr"
+    t = r["a2"]
+    if not t or t in PARTNERS:
+        return None
+    return "nord" if t in NORD | RIGET else "kauk" if t in KAUKASUS else "eur" if t in EUROPA else "verden"
+
+
 def slug(url):
     """Samme artikel hos flere sider i en aviskæde har ofte samme sidste led i adressen."""
     parts = [p for p in re.split(r"[/?#]", url.split("//", 1)[-1])[1:] if p]
@@ -100,11 +124,14 @@ def reduce_day(path):
             return old
     allz = {z: set() for z in ZONES}
     conf = {z: defaultdict(list) for z in ZONES}
-    inc = set()
+    inc, aggr = set(), {k: set() for k in ["ukr", *TARGETS]}
     dk_all, dk_sec, dk_out = set(), set(), defaultdict(set)
     with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             zs, conflict, s = zones(r), r["quad"] in ("3", "4"), slug(r["url"])
+            t = target(r)
+            if t:
+                aggr[t].add(s)
             if incident(r):
                 inc.add(s)
             if r["domain"].endswith(".dk"):
@@ -128,6 +155,9 @@ def reduce_day(path):
         top.sort(key=lambda t: (not known(t["domain"]), -t["doms"], -t["n"], -t["mentions"]))
         res["zones"][z] = dict(all=len(allz[z]), conf=len(conf[z]), top=top[:40])
     res["zones"]["nord"]["inc"] = len(inc)
+    # En artikel, der også nævner angreb på Ukraine, tæller kun som Ukraine
+    ude = {k: aggr[k] - aggr["ukr"] for k in TARGETS}
+    res["aggr"] = dict(ukr=len(aggr["ukr"]), ude=len(set().union(*ude.values())), maal={k: len(v) for k, v in ude.items()})
     DAILY.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False))
     return res
@@ -171,6 +201,9 @@ def series(days):
             row["z"][z] = dict(vol=1e4 * c / tot, share=100 * c / a if a else 0, n=c)
         i_n = sum(d["zones"]["nord"]["inc"] for d in w)
         row["z"]["nord"].update(inc=i_n, ivol=1e4 * i_n / tot)
+        u, e = sum(d["aggr"]["ukr"] for d in w), sum(d["aggr"]["ude"] for d in w)
+        row["aggr"] = dict(ukr=u, ude=e, share=100 * e / (u + e) if u + e else 0, uvol=1e4 * u / tot, evol=1e4 * e / tot,
+                           maal={k: sum(d["aggr"]["maal"][k] for d in w) for k in TARGETS})
         s, a = sum(d["dk"]["sec"] for d in w), sum(d["dk"]["all"] for d in w)
         row["media"] = dict(share=100 * s / a if a else 0, n=s, all=a)
         rows.append(row)
@@ -187,6 +220,9 @@ def series(days):
             if z == "nord":     # hændelser erstatter konfliktandelen, som er ustabil i en zone med få artikler
                 v["pi"] = pct(v["ivol"], [h["z"][z]["ivol"] for h in hist])
                 v["score"] = (v["pv"] + v["pi"]) / 2
+        mean = lambda k: sum(h["aggr"][k] for h in hist) / len(hist)
+        g = row["aggr"]
+        g.update(norm=mean("share"), du=100 * (g["uvol"] / mean("uvol") - 1), de=100 * (g["evol"] / mean("evol") - 1))
         row["media"]["score"] = pct(row["media"]["share"], [h["media"]["share"] for h in hist])
         row["score"] = sum(WEIGHTS[z] * row["z"][z]["score"] for z in ZONES) / sum(WEIGHTS.values())
     return rows

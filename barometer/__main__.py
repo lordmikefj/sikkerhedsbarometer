@@ -11,7 +11,7 @@ NAMES = {"dr.dk": "DR", "bt.dk": "B.T.", "ekstrabladet.dk": "Ekstra Bladet", "jy
 
 
 PWA = """<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Barometer"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#141414" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Barometer"><meta name="theme-color" content="#111416">
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 """
 
@@ -30,6 +30,9 @@ def build(web=False):
         score={z: [round(r["z"][z]["score"], 1) for r in ok] for z in index.ZONES},
         n={z: [r["z"][z]["n"] for r in ok] for z in index.ZONES},
         share={z: [round(r["z"][z]["share"], 1) for r in ok] for z in index.ZONES},
+        aggr=dict(share=[round(r["aggr"]["share"], 1) for r in ok], norm=round(ok[-1]["aggr"]["norm"], 1),
+                  du=round(ok[-1]["aggr"]["du"]), de=round(ok[-1]["aggr"]["de"]), ukr=ok[-1]["aggr"]["ukr"],
+                  ude=ok[-1]["aggr"]["ude"], maal=[[index.TARGETS[k], v] for k, v in ok[-1]["aggr"]["maal"].items()]),
         inc=ok[-1]["z"]["nord"]["inc"],
         media=dict(score=round(ok[-1]["media"]["score"]), n=ok[-1]["media"]["n"], all=ok[-1]["media"]["all"]),
         stories=headlines.stories(days), backtest=backtest.run(rows),
@@ -39,7 +42,8 @@ def build(web=False):
     site = ROOT / "site"
     site.mkdir(exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    (site / "index.html").write_text(tpl.replace("<!--PWA-->", PWA if web else "").replace("__DATA__", blob))
+    geo = (Path(__file__).parent / "map.json").read_text()
+    (site / "index.html").write_text(tpl.replace("<!--PWA-->", PWA if web else "").replace("__DATA__", blob).replace("__MAP__", geo))
     if web:
         for f in (Path(__file__).parent / "pwa").iterdir():
             shutil.copy(f, site / f.name)
