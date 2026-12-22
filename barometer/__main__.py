@@ -16,7 +16,7 @@ PWA = """<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch
 """
 
 
-def build(web=False):
+def build(web=False, ny=False):
     days = index.load_daily()
     rows = index.series(days)
     ok = [r for r in rows if r["score"] is not None]
@@ -39,6 +39,10 @@ def build(web=False):
     site = ROOT / "site"
     site.mkdir(exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    if ny:      # prøveversion af brugerfladen; ændrer ikke site/index.html
+        t = (Path(__file__).parent / "template_ny.html").read_text()
+        geo = (Path(__file__).parent / "map.json").read_text()
+        (site / "ny.html").write_text(t.replace("__DATA__", blob).replace("__MAP__", geo))
     (site / "index.html").write_text(tpl.replace("<!--PWA-->", PWA if web else "").replace("__DATA__", blob))
     if web:
         for f in (Path(__file__).parent / "pwa").iterdir():
@@ -52,6 +56,7 @@ if __name__ == "__main__":
     p.add_argument("--days", type=int, default=400, help="hvor mange døgns historik der skal være på disken")
     p.add_argument("--no-fetch", action="store_true", help="byg kun siden ud fra data på disken")
     p.add_argument("--web", action="store_true", help="byg som webapp med ikon og offline-visning, og slank historikken")
+    p.add_argument("--ny", action="store_true", help="byg også prøveversionen site/ny.html")
     a = p.parse_args()
     if not a.no_fetch:
         fetch.update(a.days)
@@ -59,4 +64,4 @@ if __name__ == "__main__":
             nato.load(refresh=True)
         except Exception as e:          # NATO's side må ikke kunne vælte den daglige opdatering
             print("ADVARSEL: NATO-tal ikke opdateret, bruger de gemte:", e)
-    build(a.web)
+    build(a.web, a.ny)
